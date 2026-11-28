@@ -1,25 +1,4 @@
-# Tic Tac Toe (pygame)
-# --------------------
-# Term project. The code is split the same way as the project guide:
-#   Part 1 - libraries and global variables
-#   Part 2 - the game display (opening window, board, status bar)
-#   Part 3 - main algorithm: win and draw
-#   Part 4 - user input and drawing the X / O
-#   Part 5 - resetting, and the infinite game loop
-#
-# Things we added on top of the guide:
-#   * 2, 3 or 4 players  (3x3, 4x4 and 5x5 boards, three in a row always wins)
-#   * sound effects
-#   * a scoreboard that carries on from round to round
-#   * a faint preview of your mark under the mouse
-#   * the winning three get a yellow highlighter swipe
-#
-# Run it with:  python tic_tac_toe.py
-
-
-# =====================================================================
 #  PART 1 - libraries and global variables
-# =====================================================================
 
 import os
 import sys
@@ -31,7 +10,7 @@ import pygame as pg
 pg.init()
 
 # Find the images/sounds folders next to this file, so the game works no
-# matter which folder you run it from (VS Code likes to run from elsewhere).
+# matter which folder you run it from
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -39,7 +18,7 @@ def asset(folder, filename):
     return os.path.join(BASE_DIR, folder, filename)
 
 
-# window size - the guide used 400 x 400, a 5x5 board needed a bit more room
+# window size
 width = 520
 height = 560            # the paper part (title + board)
 status_height = 100     # the strip at the bottom for messages and scores
@@ -65,13 +44,12 @@ HIGHLIGHT = (255, 214, 50, 125)  # 4th number = how see-through it is (0-255)
 MARKS = ["x", "o", "t", "s"]
 NAMES = {"x": "X", "o": "O", "t": "Triangle", "s": "Square"}
 
-# ---- game state (these change while you play) ----
+# game state (these change while you play)
 number_of_players = 2
 grid_size = 3              # boxes in one row = players + 1
 cell = GRID // grid_size   # size of one box in pixels
 board = [[None] * 3 for _ in range(3)]
-XO = "x"                   # whose turn it is. Kept the name from the guide,
-                           # even though it can be a triangle or square now
+XO = "x"                   # whose turn it is
 starter = "x"              # who started this round (we take turns starting)
 winner = None
 draw = False
@@ -80,7 +58,7 @@ win_time = 0               # when the win happened, so we can animate the swipe
 round_number = 1
 scores = {}
 
-# ---- sounds (the same ones from the old turtle version) ----
+# sounds 
 sound_on = pg.mixer.get_init() is not None   # False if the PC has no audio device
 
 
@@ -102,18 +80,15 @@ def play(sound):
         sound.play()
 
 
-# =====================================================================
 #  PART 2 - the game display
-# =====================================================================
 
 # the icon has to be set before the window opens, otherwise Windows ignores it
 pg.display.set_icon(pg.image.load(asset("images", "icon.png")))
-screen = pg.display.set_mode((width, height + status_height), 0, 32)
+screen = pg.display.set_mode((width, height + status_height))
 pg.display.set_caption("Tic Tac Toe")
 
 # image.load() gives us the picture at its own size, which won't match our
-# window. So we resize with pg.transform. smoothscale() is the same idea as
-# scale() from the guide, it just blends pixels so shrinking looks clean.
+# window. So we resize with pg.transform. smoothscale() which blends pixels so shrinking looks clean.
 paper_img = pg.image.load(asset("images", "paper.png")).convert()
 paper_img = pg.transform.smoothscale(paper_img, (width, height))
 
@@ -145,7 +120,7 @@ def scale_marks():
         ghost_images[mark] = ghost
 
 
-# fonts (bundled in the fonts folder so it looks the same on every PC)
+# fonts
 def load_font(filename, size):
     return pg.font.Font(asset("fonts", filename), size)
 
@@ -157,9 +132,7 @@ label_font = load_font("PatrickHand-Regular.ttf", 24)
 small_font = load_font("PatrickHand-Regular.ttf", 19)
 
 
-# ---------------------------------------------------------------------
 #  Opening window - cover picture + choose how many players
-# ---------------------------------------------------------------------
 
 NOTE_W, NOTE_H = 136, 168
 NOTE_COLOURS = {2: (255, 233, 125), 3: (255, 184, 200), 4: (170, 218, 255)}
@@ -235,8 +208,7 @@ def draw_menu():
 
 
 def game_initiating_window():
-    # Shows the cover and waits here (in its own little loop) until
-    # someone picks how many players. Then it sets up a fresh game.
+    # Shows the cover and waits until someone picks how many players. Then it sets up a fresh game.
     play(menu_sound)
     choice = None
     while choice is None:
@@ -287,9 +259,7 @@ def setup_new_game(players):
     pg.event.clear()
 
 
-# ---------------------------------------------------------------------
 #  The board itself
-# ---------------------------------------------------------------------
 
 def cell_center(row, col):
     # the little bit of coordinate geometry: which pixel is the middle of a box
@@ -308,7 +278,7 @@ def draw_grid():
         y = BOARD_Y + i * cell
         pg.draw.line(screen, INK, (BOARD_X + 8, y), (BOARD_X + GRID - 8, y), line_width)
 
-        # round off the line ends so they look like pen strokes, not cut tape
+        # round off the line ends so they look like pen strokes
         r = line_width // 2
         for point in ((x, BOARD_Y + 8), (x, BOARD_Y + GRID - 8), (BOARD_X + 8, y), (BOARD_X + GRID - 8, y)):
             pg.draw.circle(screen, INK, point, r)
@@ -432,9 +402,7 @@ def draw_status():
         x += t.get_width() + gap
 
 
-# =====================================================================
 #  PART 3 - main algorithm: win and draw
-# =====================================================================
 
 def three_in_a_row(cells):
     # True if all three boxes have the same mark (and aren't empty)
@@ -489,9 +457,7 @@ def check_win():
         play(draw_sound)
 
 
-# =====================================================================
 #  PART 4 - user input and drawing the X / O
-# =====================================================================
 
 def drawXO(row, col, mark, see_through=False):
     # Puts the picture of a mark in the middle of box (row, col).
@@ -539,9 +505,7 @@ def user_click():
         XO = next_player(XO)
 
 
-# =====================================================================
 #  PART 5 - resetting and the infinite game loop
-# =====================================================================
 
 def reset_game(pause=True):
     # Clears the board for the next round. The scores stay.
